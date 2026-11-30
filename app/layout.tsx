@@ -43,7 +43,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // when the layout is dynamic.
   await connection();
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    // Browser extensions (e.g. QuillBot's data-qb-installed) add attributes to <html> before hydration.
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
         <TooltipProvider>{children}</TooltipProvider>
         <CursorTrail />
