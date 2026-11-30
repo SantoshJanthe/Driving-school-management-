@@ -1,10 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
+import type { User } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import nosecone from "nosecone";
 
 import { CONSOLE_COOKIE, consoleHome } from "@/lib/auth/console";
 import type { Database } from "@/lib/database.types";
-import { env } from "@/lib/env";
 import { noseconeOptions } from "@/lib/security/nosecone";
 import { visitorUrl } from "@/lib/visitor-origin";
 
@@ -57,7 +57,17 @@ export async function updateSession(request: NextRequest) {
   security.forEach((value, key) => requestHeaders.set(key, value));
   let response = NextResponse.next({ request: { headers: requestHeaders } });
 
-  const supabase = createServerClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
+  // A throw here takes down every route on Vercel (MIDDLEWARE_INVOCATION_FAILED),
+  // so missing config or an unreachable Supabase degrades to "signed out".
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabaseKey) {
+    console.error("Supabase env missing: set NEXT_PUBLIC_SUPABASE_URL and a publishable/anon key.");
+    return withSecurity(response, security);
+  }
+
+  const supabase = createServerClient<Database>(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -74,14 +84,21 @@ export async function updateSession(request: NextRequest) {
 
   // getUser() validates the JWT with Supabase Auth; getSession() would trust
   // the cookie blindly. Do not put anything between createServerClient and this.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user: User | null = null;
+  try {
+    ({
+      data: { user },
+    } = await supabase.auth.getUser());
+  } catch (error) {
+    console.error("Supabase auth check failed in middleware", error);
+  }
 
   const { pathname, search } = request.nextUrl;
 
   if (user && pathname !== "/login/mfa") {
-    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data: assurance } = await supabase.auth.mfa
+      .getAuthenticatorAssuranceLevel()
+      .catch(() => ({ data: null }));
     if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
       return withSecurity(
         NextResponse.redirect(visitorUrl(request.headers, "/login/mfa", request.nextUrl.origin)),
