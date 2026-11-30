@@ -1,5 +1,6 @@
 import "server-only";
 
+import { hashPassword } from "@/lib/auth/password-hash";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type AuthFailure = { message?: string; status?: number } | null | undefined;
@@ -45,7 +46,7 @@ export async function provisionAuthUser(input: {
 
   const { data, error } = await admin.rpc("provision_login", {
     p_email: input.email,
-    p_password: input.password,
+    p_password: hashPassword(input.password),
     p_user_metadata: input.userMetadata,
   });
   if (error || !data) {
@@ -66,7 +67,7 @@ export async function setAuthPassword(
   }
   const { error } = await admin.rpc("set_login_password", {
     p_user: userId,
-    p_password: password,
+    p_password: hashPassword(password),
   });
   if (error) return { error: loginError(error, "Could not update the password.") };
   return {};

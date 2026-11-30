@@ -10,7 +10,7 @@ import { resetPasswordSchema } from "@/lib/validation/auth";
 
 export type SchoolSetupState = {
   error?: string;
-  issued?: { schoolName: string; email: string; password: string };
+  issued?: { schoolName: string; email: string };
 };
 
 export async function createSchoolWithAdmin(
@@ -88,7 +88,7 @@ export async function createSchoolWithAdmin(
   }
 
   revalidatePath("/vendor/schools");
-  return { issued: { schoolName, email: adminEmail, password } };
+  return { issued: { schoolName, email: adminEmail } };
 }
 
 export type SchoolAccessState = { error?: string; success?: string };

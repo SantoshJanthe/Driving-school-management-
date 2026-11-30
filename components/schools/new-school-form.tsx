@@ -23,14 +23,10 @@ export function NewSchoolForm({ currentSchool }: { currentSchool: string }) {
             {currentSchool}.
           </span>
           <span className="mt-2 block">
-            Give the first admin this email and the password you set. The password is not shown
-            again.
+            Give the first admin this email and the password you set. The password is stored as a
+            hash and is not shown.
           </span>
-          <span className="mt-2 block font-mono text-sm">
-            {state.issued.email}
-            <br />
-            {state.issued.password}
-          </span>
+          <span className="mt-2 block font-mono text-sm">{state.issued.email}</span>
         </AlertDescription>
       </Alert>
     );
