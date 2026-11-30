@@ -87,9 +87,6 @@ export default async function HomePage({
           </div>
         </div>
         <nav className="flex items-center gap-4 text-sm">
-          <a className="hidden underline-offset-4 hover:underline sm:inline" href="#subscribe">
-            Get the app
-          </a>
           <a className="hidden underline-offset-4 hover:underline sm:inline" href="#enquire">
             Enquire
           </a>
