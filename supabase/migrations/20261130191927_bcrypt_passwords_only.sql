@@ -4,14 +4,25 @@
 -- still hash a plain value, and they store a value that is already bcrypt as-is,
 -- so a password is never written twice.
 
-alter table auth.users drop constraint if exists users_password_is_bcrypt;
-alter table auth.users
-  add constraint users_password_is_bcrypt
-  check (
-    encrypted_password is null
-    or encrypted_password = ''
-    or encrypted_password ~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$'
-  );
+-- Hosted Supabase gives auth.users to supabase_auth_admin, so the migration role
+-- cannot add the check there; GoTrue and the functions below still only write bcrypt.
+do $$
+begin
+  if exists (
+    select 1 from pg_tables
+    where schemaname = 'auth' and tablename = 'users' and tableowner = current_user
+  ) then
+    alter table auth.users drop constraint if exists users_password_is_bcrypt;
+    alter table auth.users
+      add constraint users_password_is_bcrypt
+      check (
+        encrypted_password is null
+        or encrypted_password = ''
+        or encrypted_password ~ '^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$'
+      );
+  end if;
+end;
+$$;
 
 create or replace function app.hash_password(p_password text)
 returns text
