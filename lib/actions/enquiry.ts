@@ -16,7 +16,7 @@ export async function submitEnquiry(
     p_phone: String(formData.get("phone") ?? ""),
     p_email: "",
     p_package_code: "",
-    p_message: "",
+    p_message: String(formData.get("message") ?? "").slice(0, 1000),
     p_school: schoolId,
   });
   if (error) {

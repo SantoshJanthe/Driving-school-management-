@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/auth/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { submitEnquiry, type EnquiryState } from "@/lib/actions/enquiry";
 
 const initial: EnquiryState = {};
@@ -58,6 +59,16 @@ export function EnquiryForm({
           inputMode="tel"
           autoComplete="tel"
           className="h-11"
+        />
+      </div>
+      <div className="grid gap-1.5">
+        <Label htmlFor="enquiry-note">Note</Label>
+        <Textarea
+          id="enquiry-note"
+          name="message"
+          rows={3}
+          maxLength={1000}
+          placeholder="Write your enquiry"
         />
       </div>
       <div className="flex items-end gap-3">
