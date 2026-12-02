@@ -6,12 +6,19 @@ import { SubmitButton } from "@/components/auth/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { submitEnquiry, type EnquiryState } from "@/lib/actions/enquiry";
 
 const initial: EnquiryState = {};
 
-export function EnquiryForm({ schoolId }: { schoolId?: string }) {
+export type EnquirySchool = { id: string; name: string };
+
+export function EnquiryForm({
+  schools,
+  schoolId,
+}: {
+  schools: EnquirySchool[];
+  schoolId?: string;
+}) {
   const [state, action] = useActionState(submitEnquiry, initial);
 
   if (state.ok) {
@@ -25,9 +32,14 @@ export function EnquiryForm({ schoolId }: { schoolId?: string }) {
     );
   }
 
+  function showSchool(event: React.MouseEvent<HTMLButtonElement>) {
+    const selected = new FormData(event.currentTarget.form ?? undefined).get("school_id");
+    if (typeof selected !== "string" || !selected) return;
+    window.location.assign(`/?school=${encodeURIComponent(selected)}#enquire`);
+  }
+
   return (
     <form id="enquire" action={action} className="grid gap-4">
-      {schoolId ? <input type="hidden" name="school_id" value={schoolId} /> : null}
       {state.error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{state.error}</AlertDescription>
@@ -37,49 +49,50 @@ export function EnquiryForm({ schoolId }: { schoolId?: string }) {
         <Label htmlFor="enquiry-name">Name</Label>
         <Input id="enquiry-name" name="full_name" required autoComplete="name" className="h-11" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label htmlFor="enquiry-phone">Mobile</Label>
-          <Input
-            id="enquiry-phone"
-            name="phone"
-            required
-            inputMode="tel"
-            autoComplete="tel"
-            className="h-11"
-          />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="enquiry-email">Email</Label>
-          <Input
-            id="enquiry-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            className="h-11"
-          />
-        </div>
-      </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="enquiry-message">Message</Label>
-        <Textarea
-          id="enquiry-message"
-          name="message"
-          rows={3}
-          maxLength={1000}
-          placeholder="Preferred time of day, or a question"
+        <Label htmlFor="enquiry-phone">Mobile</Label>
+        <Input
+          id="enquiry-phone"
+          name="phone"
+          required
+          inputMode="tel"
+          autoComplete="tel"
+          className="h-11"
         />
       </div>
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="consent" required className="mt-1 size-4" />
-        <span>
-          I agree that the school may keep my name, mobile number, and email so it can reply to
-          this enquiry. The school does not use them for anything else.
-        </span>
-      </label>
-      <SubmitButton pendingText="Sending…" className="md:w-fit">
-        Send enquiry
-      </SubmitButton>
+      <div className="flex flex-wrap items-end gap-3">
+        {schools.length > 0 ? (
+          <div className="grid gap-1.5">
+            <label htmlFor="school-picker" className="text-sm font-medium">
+              School
+            </label>
+            <select
+              id="school-picker"
+              name="school_id"
+              defaultValue={schoolId ?? schools[0]?.id}
+              className="h-11 min-w-64 rounded-lg border border-black/10 bg-[#fffcf7] px-2.5 text-sm"
+            >
+              {schools.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {schools.length > 0 ? (
+          <button
+            type="button"
+            onClick={showSchool}
+            className="h-11 rounded-lg border border-black/10 bg-white px-4 text-sm font-medium"
+          >
+            Show this school
+          </button>
+        ) : null}
+        <SubmitButton pendingText="Sending…" className="w-auto md:w-fit">
+          Send enquiry
+        </SubmitButton>
+      </div>
     </form>
   );
 }

@@ -96,34 +96,6 @@ export default async function HomePage({
         </nav>
       </header>
 
-      {choices.length > 1 ? (
-        <form action="/" className="flex flex-wrap items-end gap-3">
-          <div className="grid gap-1.5">
-            <label htmlFor="school-picker" className="text-sm font-medium">
-              School
-            </label>
-            <select
-              id="school-picker"
-              name="school"
-              defaultValue={selected?.id}
-              className="h-11 min-w-64 rounded-lg border border-black/10 bg-[#fffcf7] px-2.5 text-sm"
-            >
-              {choices.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="submit"
-            className="h-11 rounded-lg border border-black/10 bg-white px-4 text-sm font-medium"
-          >
-            Show this school
-          </button>
-        </form>
-      ) : null}
-
       <section className="grid gap-4 rounded-[2rem] border border-black/10 bg-[#fffcf7]/80 p-6 shadow-[0_18px_50px_rgba(26,25,22,0.05)] backdrop-blur-[2px] md:p-10">
         <p className="text-xs font-medium tracking-[0.18em] text-[#8a7355] uppercase">
           {env.appName}
@@ -194,7 +166,7 @@ export default async function HomePage({
           <p className="mb-4 text-sm text-muted-foreground">
             Leave your name and mobile number. The school office will call you back about joining.
           </p>
-          <EnquiryForm schoolId={selected?.id} />
+          <EnquiryForm schools={choices} schoolId={selected?.id} />
         </div>
       </section>
       </div>
