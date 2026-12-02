@@ -158,7 +158,7 @@ export default async function HomePage({
 
       <SubscribeSection />
 
-      <section className="max-w-xl" aria-labelledby="enquire-heading">
+      <section className="max-w-3xl" aria-labelledby="enquire-heading">
         <div className="rounded-2xl border border-black/10 bg-[#fffcf7] p-5 shadow-[0_18px_50px_rgba(26,25,22,0.05)]">
           <h2 id="enquire-heading" className="mb-1 text-lg font-medium">
             Send an enquiry

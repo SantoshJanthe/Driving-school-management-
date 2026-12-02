@@ -60,9 +60,9 @@ export function EnquiryForm({
           className="h-11"
         />
       </div>
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex items-end gap-3">
         {schools.length > 0 ? (
-          <div className="grid gap-1.5">
+          <div className="grid min-w-0 flex-1 gap-1.5">
             <label htmlFor="school-picker" className="text-sm font-medium">
               School
             </label>
@@ -70,7 +70,7 @@ export function EnquiryForm({
               id="school-picker"
               name="school_id"
               defaultValue={schoolId ?? schools[0]?.id}
-              className="h-11 min-w-64 rounded-lg border border-black/10 bg-[#fffcf7] px-2.5 text-sm"
+              className="h-11 w-full min-w-0 rounded-lg border border-black/10 bg-[#fffcf7] px-2.5 text-sm"
             >
               {schools.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -84,12 +84,12 @@ export function EnquiryForm({
           <button
             type="button"
             onClick={showSchool}
-            className="h-11 rounded-lg border border-black/10 bg-white px-4 text-sm font-medium"
+            className="h-11 shrink-0 rounded-lg border border-black/10 bg-white px-4 text-sm font-medium"
           >
             Show this school
           </button>
         ) : null}
-        <SubmitButton pendingText="Sending…" className="w-auto md:w-fit">
+        <SubmitButton pendingText="Sending…" className="w-auto shrink-0">
           Send enquiry
         </SubmitButton>
       </div>
